@@ -72,7 +72,7 @@ Based on the user's answers, decide which templates to create and what key setti
 - **Governing law / courts**: Use the state they named.
 - **Liability cap (CSA)**: Default to 1× fees paid in the preceding 12 months — standard for most SaaS.
 - **DPA on CSA**: Do NOT set `include_dpa: true` on the CSA template — the reference requires a URL or attachment to be meaningful, and leaving it blank creates a broken addendum. Instead, create a standalone DPA template. Note in the plan that customers needing a DPA will sign that as a separate agreement.
-- **AI addendum on CSA**: Requires a PDF attachment. If the user has an AI addendum PDF during onboarding, ask them to upload it on the Attachments page in the app, find it with `list-attachments`, and set `include_ai_addendum: true` with `include_ai_addendum_attachment_id` pointing to the returned attachment ID. If not, skip it and include it in the wrap-up to-do list.
+- **AI addendum on CSA**: Requires a PDF attachment uploaded first via the `upload-attachment_application_json` tool. If the user has an AI addendum PDF during onboarding, upload it and set `include_ai_addendum: true` with `include_ai_addendum_attachment_id` pointing to the returned attachment ID. If not, skip it and include it in the wrap-up to-do list.
 - **Security policy on CSA**: Enable `include_security_policy: true` if they have any certifications. **Also set `include_security_policy_include_annual_maintenance: true`** — without this flag, the certifications below won't render on the generated agreement. Then set the relevant cert flags based on what they listed: `include_security_policy_soc2`, `include_security_policy_soc2_type2`, `include_security_policy_iso27001`, `include_security_policy_hitrust`, `include_security_policy_penetration_testing`, etc. Note: HITRUST is a certification framework; HIPAA is a regulatory requirement — treat them separately.
 - **Payment terms**: Default to net-30 (30 days), annual invoicing. Adjust to monthly if they mentioned monthly billing.
 - **Free trial**: Enable on CSA order form if they said yes.
@@ -114,7 +114,7 @@ Before creating, verify the signer email with the `list-users` tool (`filter[ema
 
 **CSA invoice payment trap**: when v2 CSA uses `payment_process_type: "invoice"`, you must set all three of `payment_process_type_invoice_type`, `payment_process_type_invoice_amount`, and `payment_process_type_invoice_duration` inside `template_csa_order_form_attributes`. Missing the amount/duration will not error on template create, but previewing an agreement built from the template will fail. For net-30 annual: `{ invoice_type: "annually", invoice_amount: 30, invoice_duration: "day" }`.
 
-**AI addendum**: requires the user to upload a PDF on the Attachments page first, then setting `include_ai_addendum: true` and `include_ai_addendum_attachment_id` on the CSA template. Do not attempt to enable it without a valid attachment ID.
+**AI addendum**: requires uploading a PDF with `upload-attachment_application_json` first, then setting `include_ai_addendum: true` and `include_ai_addendum_attachment_id` on the CSA template. Do not attempt to enable it without a valid attachment ID.
 
 Create templates one at a time and show progress as each is created. Report each template's name and ID as it's created.
 
@@ -160,7 +160,7 @@ Then display what **cannot be done via the API** and must be completed manually:
 3. **Connect Slack** — Get agreement notifications and updates directly in Slack (Settings → Integrations).
 4. **Set up Stripe** — If using Stripe billing workflows, connect your account (Settings → Integrations).
 5. **Configure webhooks** — Set up real-time event webhooks (Settings → Integrations).
-6. **Add your AI addendum** — If you have an AI addendum PDF, upload it on the Attachments page in the app, and Claude can link it to your CSA template.
+6. **Add your AI addendum** — If you have an AI addendum PDF, you can upload it via the skill and link it to your CSA template.
 7. **Preview each template** — Confirm the generated language looks correct before sending live agreements.
 8. **Set up your DPA** *(only if EU customers / personal data processing was indicated)* — DPA configuration (subprocessors, transfer mechanisms, attachments) needs a dedicated Q&A this onboarding flow doesn't cover yet. Set the template up in the app for now, or come back to the skill once a DPA-specific flow exists.
 9. **Set up your BAA** *(only if healthcare customers / PHI was indicated)* — Same situation as the DPA: the right defaults require a dedicated Q&A this onboarding doesn't cover yet.
