@@ -1,67 +1,6 @@
-# Account Provisioning and Onboarding
+# Onboarding
 
-**Which connection to use:** the Common Paper MCP connector is signed in as the user's existing Common Paper login, so it always acts on that user's current organization. Provisioning creates a *different* organization. To work on it (including Onboarding Mode), the new user signs in to the connector with the new account first.
-
-## Provisioning a New Account (Agentic Signup)
-
-Use this flow when the user asks to create a brand-new Common Paper account from scratch via the API — phrases like "provision a new account", "create a fresh Common Paper account", "sign me up for Common Paper", or "create an agentic signup account for X". This is for net-new orgs, not for using an existing one.
-
-The flow is two public endpoints. No account or API key is needed; the second call uses the one-time provision key the first returns.
-
-### Step 1: Mint a provision key
-
-```bash
-curl -s -X POST "https://api.commonpaper.com/v1/keys" \
-  -H "Content-Type: application/json" \
-  -d '{"contact_email":"YOUR_CONTACT_EMAIL","integrator_name":"YOUR_CLIENT_NAME"}'
-```
-
-`contact_email` is the operator/agent's email (a contact point if the key needs follow-up), not the email of the user being signed up. Throwaway domains (mailinator, tempmail, guerrillamail, 10minutemail, throwawaymail) are rejected with 422.
-
-`integrator_name` is optional metadata for attribution. Set it to the client you're running in, in lowercase kebab-case, for example `claude-code`, `claude-cowork`, `cursor`, `grok-build`, `gemini-cli`, or `codex`.
-
-The response is JSON with a one-time `key` (used as a Bearer token in Step 2), plus `key_last_four`, `contact_email`, and `integrator_name`. Capture the `key` — it's not shown again, and once redeemed it's revoked.
-
-Rate limits: 5 req/minute and 50 req/day per IP. If the user is testing the flow repeatedly, expect 429s after the first few.
-
-### Step 2: Redeem for an account
-
-```bash
-curl -s -X POST "https://api.commonpaper.com/v1/accounts" \
-  -H "Content-Type: application/json" \
-  -H 'Authorization: Bearer YOUR_PROVISION_KEY' \
-  -d '{"email":"NEW_USER_EMAIL","name":"NEW_USER_NAME","org_name":"NEW_ORG_NAME"}'
-```
-
-All three fields are required. The new user is created as an admin of the new org. The response includes `api_key`, `user_id`, and `organization_id`. Don't save, use, or display `api_key`. We also queue up two emails to the new user's address: One is a verification email and the other is a password reset email.
-
-Possible non-201 responses:
-- **404 Not Found** — provision key doesn't exist
-- **410 Gone** — provision key has already been redeemed (single-use; this is the most common confusion if you try to re-run Step 2 with a stale key)
-- **409 Conflict** — email is already in use
-- **422 Unprocessable Entity** — required field missing
-- **502 Bad Gateway** — an upstream service failed; wait a moment and retry
-
-### Step 3: Sign in to the new account
-
-**Tell the user** the new account is provisioned and that the new user will receive verification and password reset emails. To work on the new account, they set a password from the reset email, then sign out of the connector and sign back in as the new user (see Connecting in `SKILL.md`). The connector then acts on the new org instead of their existing one.
-
-### What's immediately usable vs. blocked
-
-After Step 2, the new account is ready for most read and setup work without further action:
-- Templates: create, update, list
-- Org info: read, update
-- Users: read
-
-What's still gated until the new user clicks the email verification link:
-- `POST /v1/agreements/{id}/send` — and any agreement create that omits `draft: true` (since that immediately sends). Surfaces as 403 with a "plan limit" message, which is misleading — it's actually the verification gate.
-- `test_agreement: true` bypasses plan limits but still requires verification before send.
-
-Draft creation itself (`POST /v1/agreements` with `draft: true`) is not gated by verification — drafts can be created on an unverified account. Templates, org reads/writes, and user reads also work pre-verification, so Onboarding Mode (below) runs fine on a fresh account. Only the send step is blocked.
-
-### Chaining with Onboarding Mode
-
-A common pattern is "provision a new account and then onboard it." Run Steps 1–3 above, then once the user is signed in to the connector as the new account, transition into Onboarding Mode below. The fresh org will have zero templates, so the full Q&A is appropriate.
+If the user wants a brand-new Common Paper account, send them to https://app.commonpaper.com to sign up, then have them sign in to the connector with that account before starting Onboarding Mode.
 
 ## Onboarding Mode
 

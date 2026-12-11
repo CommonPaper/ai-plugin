@@ -29,7 +29,8 @@ The connector is scoped to one organization. If the user can't find an agreement
 
 - **Filter by deal value, signer, or any field `list-agreements` doesn't list.** Narrow with the filters it has, then page with `page[size]=100` and filter client-side. Check `meta.pagination.records` first and tell the user if the scan will be long.
 - **Upload Word (docx) custom terms.** Ask the user to upload the file in the Common Paper app.
-- **Act on an organization other than the signed-in one**, including a newly provisioned account (see `references/onboarding.md`).
+- **Act on an organization other than the signed-in one.**
+- **Create a new Common Paper account.** Send the user to https://app.commonpaper.com to sign up.
 
 ## MCP Tool Reference
 
@@ -148,10 +149,9 @@ Confirm the changes with the user, make the edit, then show the draft link again
 - **Templates:** confirm the type and key settings, apply sensible defaults, confirm, then create. CSA templates need `template_csa_order_form_attributes.cloud_service_description`. Full parameters are in `references/templates.md`.
 - **Custom terms and custom templates:** read `references/custom-terms-and-templates.md` before writing. **Never alter contract text when porting it into custom terms**: no typo fixes, no quote or dash substitutions. Collect suspected errors and propose them after publishing.
 
-## Onboarding and Provisioning
+## Onboarding
 
 - **Onboarding Mode** ("set up my account", "onboard", "create all my templates"): a short Q&A, a proposed plan, then template creation. Read `references/onboarding.md` and follow it closely, including the "Not legal advice" disclaimer at the start and explicit confirmation before creating anything.
-- **Provisioning** ("create a new Common Paper account", "sign me up for Common Paper"): two calls to public signup endpoints that create a new org and its admin user. Also in `references/onboarding.md`. The MCP connector stays signed in to the user's existing org, so the new user has to sign in to the connector before any work on the new org.
 
 ## Linking to Pages in the App
 
