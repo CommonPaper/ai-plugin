@@ -11,7 +11,7 @@ This plugin connects Claude (or Cursor) to Common Paper through the Common Paper
 
 **CRITICAL - follow these at all times:**
 
-1. **Never use or ask for a Common Paper API key.** Everything goes through the MCP connector. Don't call `generate-api-key`.
+1. **Never use or ask for a Common Paper API key.** Everything goes through the MCP connector.
 2. **Sanitize user inputs** before putting them in filters. Strip or encode `&`, `=`, `#`, `?`, newlines, backticks, `$()`, and semicolons.
 3. **Confirm before any action that emails someone or changes a live agreement** (send, void, reassign, resend, invite). A Cowork user may be watching a task they didn't start, so state exactly what will happen before doing it.
 
