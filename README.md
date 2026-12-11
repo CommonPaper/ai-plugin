@@ -13,7 +13,7 @@ The connector doesn't cover uploading Word files as custom terms yet. Do that in
 
 - **Count and search:** "How many signed NDAs do we have?" / "Do we have a contract with Acme?"
 - **Send agreements:** "Draft an NDA to jane@example.com from ben@company.com" (the assistant creates a draft, shows you the link, and sends only when you confirm)
-- **Manage agreements:** void, reassign the recipient, resend the signature email, download the PDF, get a shareable link
+- **Manage agreements:** void, reassign the recipient, resend the signature email, get the PDF link, get a shareable link
 - **Financial questions:** "What's our largest CSA by deal value?"
 - **Renewals:** "Which contracts expire in the next 90 days?"
 - **Signers:** "Who signed the deal with Microsoft?"

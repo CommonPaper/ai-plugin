@@ -1,67 +1,6 @@
-# Account Provisioning and Onboarding
+# Onboarding
 
-**Which connection to use:** the Common Paper MCP connector is signed in as the user's existing Common Paper login, so it always acts on that user's current organization. Provisioning creates a *different* organization. To work on it (including Onboarding Mode), the new user signs in to the connector with the new account first.
-
-## Provisioning a New Account (Agentic Signup)
-
-Use this flow when the user asks to create a brand-new Common Paper account from scratch via the API — phrases like "provision a new account", "create a fresh Common Paper account", "sign me up for Common Paper", or "create an agentic signup account for X". This is for net-new orgs, not for using an existing one.
-
-The flow is two public endpoints. No account or API key is needed; the second call uses the one-time provision key the first returns.
-
-### Step 1: Mint a provision key
-
-```bash
-curl -s -X POST "https://api.commonpaper.com/v1/keys" \
-  -H "Content-Type: application/json" \
-  -d '{"contact_email":"YOUR_CONTACT_EMAIL","integrator_name":"YOUR_CLIENT_NAME"}'
-```
-
-`contact_email` is the operator/agent's email (a contact point if the key needs follow-up), not the email of the user being signed up. Throwaway domains (mailinator, tempmail, guerrillamail, 10minutemail, throwawaymail) are rejected with 422.
-
-`integrator_name` is optional metadata for attribution. Set it to the client you're running in, in lowercase kebab-case, for example `claude-code`, `claude-cowork`, `cursor`, `grok-build`, `gemini-cli`, or `codex`.
-
-The response is JSON with a one-time `key` (used as a Bearer token in Step 2), plus `key_last_four`, `contact_email`, and `integrator_name`. Capture the `key` — it's not shown again, and once redeemed it's revoked.
-
-Rate limits: 5 req/minute and 50 req/day per IP. If the user is testing the flow repeatedly, expect 429s after the first few.
-
-### Step 2: Redeem for an account
-
-```bash
-curl -s -X POST "https://api.commonpaper.com/v1/accounts" \
-  -H "Content-Type: application/json" \
-  -H 'Authorization: Bearer YOUR_PROVISION_KEY' \
-  -d '{"email":"NEW_USER_EMAIL","name":"NEW_USER_NAME","org_name":"NEW_ORG_NAME"}'
-```
-
-All three fields are required. The new user is created as an admin of the new org. The response includes `api_key`, `user_id`, and `organization_id`. Don't save, use, or display `api_key`. We also queue up two emails to the new user's address: One is a verification email and the other is a password reset email.
-
-Possible non-201 responses:
-- **404 Not Found** — provision key doesn't exist
-- **410 Gone** — provision key has already been redeemed (single-use; this is the most common confusion if you try to re-run Step 2 with a stale key)
-- **409 Conflict** — email is already in use
-- **422 Unprocessable Entity** — required field missing
-- **502 Bad Gateway** — an upstream service failed; wait a moment and retry
-
-### Step 3: Sign in to the new account
-
-**Tell the user** the new account is provisioned and that the new user will receive verification and password reset emails. To work on the new account, they set a password from the reset email, then sign out of the connector and sign back in as the new user (see Connecting in `SKILL.md`). The connector then acts on the new org instead of their existing one.
-
-### What's immediately usable vs. blocked
-
-After Step 2, the new account is ready for most read and setup work without further action:
-- Templates: create, update, list
-- Org info: read, update
-- Users: read
-
-What's still gated until the new user clicks the email verification link:
-- `POST /v1/agreements/{id}/send` — and any agreement create that omits `draft: true` (since that immediately sends). Surfaces as 403 with a "plan limit" message, which is misleading — it's actually the verification gate.
-- `test_agreement: true` bypasses plan limits but still requires verification before send.
-
-Draft creation itself (`POST /v1/agreements` with `draft: true`) is not gated by verification — drafts can be created on an unverified account. Templates, org reads/writes, and user reads also work pre-verification, so Onboarding Mode (below) runs fine on a fresh account. Only the send step is blocked.
-
-### Chaining with Onboarding Mode
-
-A common pattern is "provision a new account and then onboard it." Run Steps 1–3 above, then once the user is signed in to the connector as the new account, transition into Onboarding Mode below. The fresh org will have zero templates, so the full Q&A is appropriate.
+If the user wants a brand-new Common Paper account, send them to https://app.commonpaper.com to sign up, then have them sign in to the connector with that account before starting Onboarding Mode.
 
 ## Onboarding Mode
 
@@ -133,7 +72,7 @@ Based on the user's answers, decide which templates to create and what key setti
 - **Governing law / courts**: Use the state they named.
 - **Liability cap (CSA)**: Default to 1× fees paid in the preceding 12 months — standard for most SaaS.
 - **DPA on CSA**: Do NOT set `include_dpa: true` on the CSA template — the reference requires a URL or attachment to be meaningful, and leaving it blank creates a broken addendum. Instead, create a standalone DPA template. Note in the plan that customers needing a DPA will sign that as a separate agreement.
-- **AI addendum on CSA**: Requires a PDF attachment uploaded first via the `upload-attachment_application_json` tool. If the user has an AI addendum PDF during onboarding, upload it and set `include_ai_addendum: true` with `include_ai_addendum_attachment_id` pointing to the returned attachment ID. If not, skip it and include it in the wrap-up to-do list.
+- **AI addendum on CSA**: Requires a PDF attachment. If the user has an AI addendum PDF during onboarding, ask them to upload it on the Attachments page in the app, find it with `list-attachments`, and set `include_ai_addendum: true` with `include_ai_addendum_attachment_id` pointing to the returned attachment ID. If not, skip it and include it in the wrap-up to-do list.
 - **Security policy on CSA**: Enable `include_security_policy: true` if they have any certifications. **Also set `include_security_policy_include_annual_maintenance: true`** — without this flag, the certifications below won't render on the generated agreement. Then set the relevant cert flags based on what they listed: `include_security_policy_soc2`, `include_security_policy_soc2_type2`, `include_security_policy_iso27001`, `include_security_policy_hitrust`, `include_security_policy_penetration_testing`, etc. Note: HITRUST is a certification framework; HIPAA is a regulatory requirement — treat them separately.
 - **Payment terms**: Default to net-30 (30 days), annual invoicing. Adjust to monthly if they mentioned monthly billing.
 - **Free trial**: Enable on CSA order form if they said yes.
@@ -175,7 +114,7 @@ Before creating, verify the signer email with the `list-users` tool (`filter[ema
 
 **CSA invoice payment trap**: when v2 CSA uses `payment_process_type: "invoice"`, you must set all three of `payment_process_type_invoice_type`, `payment_process_type_invoice_amount`, and `payment_process_type_invoice_duration` inside `template_csa_order_form_attributes`. Missing the amount/duration will not error on template create, but previewing an agreement built from the template will fail. For net-30 annual: `{ invoice_type: "annually", invoice_amount: 30, invoice_duration: "day" }`.
 
-**AI addendum**: requires uploading a PDF with `upload-attachment_application_json` first, then setting `include_ai_addendum: true` and `include_ai_addendum_attachment_id` on the CSA template. Do not attempt to enable it without a valid attachment ID.
+**AI addendum**: requires the user to upload a PDF on the Attachments page first, then setting `include_ai_addendum: true` and `include_ai_addendum_attachment_id` on the CSA template. Do not attempt to enable it without a valid attachment ID.
 
 Create templates one at a time and show progress as each is created. Report each template's name and ID as it's created.
 
@@ -221,7 +160,7 @@ Then display what **cannot be done via the API** and must be completed manually:
 3. **Connect Slack** — Get agreement notifications and updates directly in Slack (Settings → Integrations).
 4. **Set up Stripe** — If using Stripe billing workflows, connect your account (Settings → Integrations).
 5. **Configure webhooks** — Set up real-time event webhooks (Settings → Integrations).
-6. **Add your AI addendum** — If you have an AI addendum PDF, you can upload it via the skill and link it to your CSA template.
+6. **Add your AI addendum** — If you have an AI addendum PDF, upload it on the Attachments page in the app, and Claude can link it to your CSA template.
 7. **Preview each template** — Confirm the generated language looks correct before sending live agreements.
 8. **Set up your DPA** *(only if EU customers / personal data processing was indicated)* — DPA configuration (subprocessors, transfer mechanisms, attachments) needs a dedicated Q&A this onboarding flow doesn't cover yet. Set the template up in the app for now, or come back to the skill once a DPA-specific flow exists.
 9. **Set up your BAA** *(only if healthcare customers / PHI was indicated)* — Same situation as the DPA: the right defaults require a dedicated Q&A this onboarding doesn't cover yet.
