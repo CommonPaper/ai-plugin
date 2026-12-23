@@ -206,5 +206,5 @@ Give the user a link when they ask where something is, or when a task has to be 
 - **401 / auth error:** the user needs to sign in again (see Connecting).
 - **400:** check the request shape. Field value errors name the field (for example a select value that isn't one of the options).
 - **403 or "You've reached your plan limit":** on a new account this almost always means the user's **email isn't verified**. Check `email_verified` with `list-users` and ask them to verify. Test agreements bypass plan limits but still need a verified email.
-- **404:** the resource doesn't exist, belongs to another org, or (for custom terms and custom templates) the feature isn't enabled for the org.
+- **404:** the resource doesn't exist or belongs to another org.
 - **422:** invalid filter or body, or an action not allowed in the current status (for example sending a non-draft).

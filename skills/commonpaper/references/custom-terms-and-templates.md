@@ -17,7 +17,7 @@
 **Porting an existing contract:** MCP tool arguments can't be filled from a file, so the contract text passes through the model on its way to Common Paper. Tell the user that before writing, and run the verify-after-writing check below against the body returned by `get-custom-term` before reporting success. If the user needs the exact Word file, they can upload it as file terms in the Common Paper app instead. Drafting new terms from scratch has no source to preserve, so this doesn't apply there.
 
 
-Custom agreements are built from two pieces: **custom terms** (the standard terms document that follows the cover page) and a **custom template** (a YAML definition of the cover page form). Both must be enabled for the organization; the endpoints return 404 otherwise.
+Custom agreements are built from two pieces: **custom terms** (the standard terms document that follows the cover page) and a **custom template** (a YAML definition of the cover page form).
 
 ```
 GET   /v1/custom_terms                — List terms (metadata only; body omitted because it can be huge)
