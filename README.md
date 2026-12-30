@@ -116,7 +116,6 @@ If you previously installed [CommonPaper/claude-skill](https://github.com/Common
 
 - A [Common Paper](https://commonpaper.com) account
 - Any MCP client with OAuth support, or for the plugin: Claude Cowork, Claude Code, Cursor, Grok Build, or Gemini CLI
-- Custom terms and custom templates must be enabled for your organization to use those features.
 
 ## Security and privacy
 
@@ -133,7 +132,6 @@ If you previously installed [CommonPaper/claude-skill](https://github.com/Common
 | The Common Paper tools aren't connected | Cowork: Customize > Connectors > Common Paper > Connect. Claude Code: run `/mcp`, choose `common-paper`, and sign in. Cursor: open the Customize page, find `common-paper` under MCP servers, and connect. Gemini CLI: run `/mcp auth common-paper`. Codex CLI: run `codex mcp login common-paper`. VS Code: start `common-paper` from `.vscode/mcp.json` or the MCP servers list. Other clients: connect `https://mcp.commonpaper.com/v1` from the client's MCP settings. |
 | An agreement you expect is missing | The API only covers agreements sent by your organization. Agreements you received from another organization aren't included. |
 | "You've reached your plan limit" on a new account | Usually means your email address isn't verified yet. Verify it, then try again. |
-| 404 on custom terms or custom templates | The feature isn't enabled for your organization. Contact Common Paper support. |
 ## Support
 
 - Help center: [Common Paper and LLMs](https://help.commonpaper.com/en/articles/14627004-common-paper-and-llms)
